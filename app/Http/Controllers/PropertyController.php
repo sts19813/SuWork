@@ -84,7 +84,6 @@ class PropertyController extends Controller
             ->when(! $isProvider, fn (Builder $query) => $this->propertyVisibility->scopeVisibleToUser($query, $user))
             ->with(['type', 'zone', 'tenant', 'advisor', 'advisors:id,name,email'])
             ->withCount([
-                'documents as incidents_count' => fn ($query) => $query->where('status', PropertyDocument::STATUS_PENDING),
                 'charges as pending_payments_count' => fn ($query) => $query->where(function ($query): void {
                     $query->whereIn('status', [
                         Charge::STATUS_PENDING,

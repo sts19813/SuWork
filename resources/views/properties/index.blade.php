@@ -132,15 +132,33 @@
         .property-list-actions {
             display: inline-flex;
             align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
+            gap: 8px;
+            flex-wrap: nowrap;
             justify-content: flex-end;
         }
 
+        .property-list-actions form {
+            display: inline-flex;
+            margin: 0;
+        }
+
         .property-list-actions .btn {
-            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 38px;
             font-weight: 700;
-            min-width: 76px;
+            border-radius: 10px;
+        }
+
+        .property-list-actions .property-list-action-primary {
+            min-width: 92px;
+        }
+
+        .property-list-actions .property-list-action-icon {
+            width: 38px;
+            min-width: 38px;
+            padding: 0;
         }
 
         .property-list-table-card .dataTables_info,
@@ -275,13 +293,13 @@
 
             .property-list-row td:nth-child(1),
             .property-list-row td:nth-child(2),
-            .property-list-row td:nth-child(10) {
+            .property-list-row td:nth-child(9) {
                 border-top: 0 !important;
             }
 
             .property-list-row td:nth-child(1)::before,
             .property-list-row td:nth-child(2)::before,
-            .property-list-row td:nth-child(10)::before {
+            .property-list-row td:nth-child(9)::before {
                 content: none;
             }
 
@@ -304,8 +322,8 @@
                 margin-top: 16px;
             }
 
-            .property-list-row td:nth-child(n+3):nth-child(-n+9),
-            .property-list-row td:nth-child(10) {
+            .property-list-row td:nth-child(n+3):nth-child(-n+8),
+            .property-list-row td:nth-child(9) {
                 grid-column: 1 / -1;
             }
 
@@ -315,7 +333,6 @@
             .property-list-row td:nth-child(6)::before { content: 'Inquilino'; }
             .property-list-row td:nth-child(7)::before { content: 'Asesor'; }
             .property-list-row td:nth-child(8)::before { content: 'Contrato'; }
-            .property-list-row td:nth-child(9)::before { content: 'Incidencias'; }
 
             .property-list-row .property-thumb {
                 width: 82px;
@@ -361,7 +378,7 @@
                 text-align: right;
             }
 
-            .property-list-row td:nth-child(10) {
+            .property-list-row td:nth-child(9) {
                 margin-top: 8px;
                 padding-top: 16px !important;
                 border-top: 1px solid #e8eef7 !important;
@@ -369,12 +386,11 @@
 
             .property-list-actions {
                 width: 100%;
-                justify-content: stretch;
+                justify-content: flex-end;
             }
 
-            .property-list-actions .btn {
+            .property-list-actions .property-list-action-primary {
                 flex: 1 1 auto;
-                min-width: 0;
                 border-radius: 8px;
             }
 
@@ -465,7 +481,6 @@
                             <th class="min-w-150px">Inquilino</th>
                             <th class="min-w-180px">Asesores responsables</th>
                             <th class="min-w-130px">Contrato vence</th>
-                            <th class="min-w-110px">Incidencias</th>
                             <th class="text-end pe-7">Opciones</th>
                         </tr>
                     </thead>
@@ -605,21 +620,11 @@
                                     <td>
                                         <div class="property-list-value">{{ $property->contract_expires_at ? $property->contract_expires_at->format('d/m/Y') : '-' }}</div>
                                     </td>
-                                    <td>
-                                        @if ($property->incidents_count > 0)
-                                            <span class="text-danger fw-bold">
-                                                <i class="ki-outline ki-information-5 text-danger fs-6"></i>
-                                                {{ $property->incidents_count }}
-                                            </span>
-                                        @else
-                                            <span class="text-muted">0</span>
-                                        @endif
-                                    </td>
                                     <td class="text-end pe-7">
                                         <div class="property-list-actions">
                                             <a href="{{ route('properties.show', $property) }}"
-                                                class="btn btn-sm btn-light-primary">
-                                                Ver
+                                                class="btn btn-sm btn-light-primary property-list-action-primary">
+                                                <i class="ki-outline ki-eye fs-5 me-1"></i> Ver
                                             </a>
 
                                             @if ($canArchiveProperties)
@@ -630,8 +635,10 @@
                                                     data-property-name="{{ $property->internal_name }}">
                                                     @csrf
                                                     @method('PATCH')
-                                                    <button type="submit" class="btn btn-sm btn-light-warning">
-                                                        {{ $showArchived ? 'Restaurar' : 'Archivar' }}
+                                                    <button type="submit" class="btn btn-sm btn-light-warning property-list-action-icon"
+                                                        title="{{ $showArchived ? 'Restaurar propiedad' : 'Archivar propiedad' }}"
+                                                        aria-label="{{ $showArchived ? 'Restaurar propiedad' : 'Archivar propiedad' }}">
+                                                        <i class="ki-outline ki-{{ $showArchived ? 'arrows-circle' : 'archive' }} fs-5"></i>
                                                     </button>
                                                 </form>
                                             @endif
@@ -643,10 +650,11 @@
                                                     data-delete-blocked="{{ $property->pending_payments_count > 0 ? 'true' : 'false' }}">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-light-danger"
+                                                    <button type="submit" class="btn btn-sm btn-light-danger property-list-action-icon"
                                                         @disabled($property->pending_payments_count > 0)
-                                                        title="{{ $property->pending_payments_count > 0 ? 'No se puede eliminar porque tiene pagos pendientes.' : 'Eliminar permanentemente' }}">
-                                                        Eliminar
+                                                        title="{{ $property->pending_payments_count > 0 ? 'No se puede eliminar porque tiene pagos pendientes.' : 'Eliminar propiedad permanentemente' }}"
+                                                        aria-label="Eliminar propiedad permanentemente">
+                                                        <i class="ki-outline ki-trash fs-5"></i>
                                                     </button>
                                                 </form>
                                             @endif
@@ -677,7 +685,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="10" class="text-center py-16 text-muted" data-empty-row="true">
+                                    <td colspan="9" class="text-center py-16 text-muted" data-empty-row="true">
                                         Aún no hay propiedades registradas.
                                     </td>
                                 </tr>
@@ -777,7 +785,7 @@
                 },
                 columnDefs: [
                     {
-                        targets: [0, 9],
+                        targets: [0, 8],
                         orderable: false,
                         searchable: false,
                     },
