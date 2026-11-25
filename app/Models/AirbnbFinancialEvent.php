@@ -24,6 +24,7 @@ class AirbnbFinancialEvent extends Model
         'payload',
         'charge_id',
         'charge_payment_id',
+        'expense_id',
     ];
 
     protected function casts(): array
@@ -48,5 +49,10 @@ class AirbnbFinancialEvent extends Model
     public function chargePayment(): BelongsTo
     {
         return $this->belongsTo(ChargePayment::class);
+    }
+
+    public function expense(): BelongsTo
+    {
+        return $this->belongsTo(Expense::class);
     }
 }

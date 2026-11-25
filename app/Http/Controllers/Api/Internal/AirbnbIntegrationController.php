@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AirbnbFinancialEvent;
 use App\Models\Charge;
 use App\Models\ChargePayment;
+use App\Models\Expense;
 use App\Models\Property;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\DB;
 
 class AirbnbIntegrationController extends Controller
 {
+    private const EVENT_TYPE_RESERVATION_FINANCIAL_SNAPSHOT = 'reservation_financial_snapshot';
+
     public function availableProperties(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -181,6 +184,7 @@ class AirbnbIntegrationController extends Controller
             'currency' => ['nullable', 'string', 'size:3'],
             'paid_at' => ['nullable', 'date'],
             'occurred_on' => ['nullable', 'date'],
+            'advisor_commission_amount' => ['nullable', 'required_if:event_type,'.self::EVENT_TYPE_RESERVATION_FINANCIAL_SNAPSHOT, 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
             'payload' => ['nullable', 'array'],
         ]);
 
@@ -202,6 +206,14 @@ class AirbnbIntegrationController extends Controller
             if ($existing) {
                 if ($existing->property_id !== $property->id) {
                     abort(409, 'El external_event_id ya fue usado para otra propiedad.');
+                }
+
+                if ($validated['event_type'] === self::EVENT_TYPE_RESERVATION_FINANCIAL_SNAPSHOT) {
+                    if ($existing->event_type !== self::EVENT_TYPE_RESERVATION_FINANCIAL_SNAPSHOT) {
+                        abort(409, 'El external_event_id ya pertenece a otro tipo de evento.');
+                    }
+
+                    $this->synchronizeReservationFinancialSnapshot($existing, $validated);
                 }
 
                 return [$existing, false];
@@ -241,6 +253,11 @@ class AirbnbIntegrationController extends Controller
                 'notes' => 'Pago confirmado por Airbnb SU.',
             ]);
 
+            $expense = null;
+            if ($validated['event_type'] === self::EVENT_TYPE_RESERVATION_FINANCIAL_SNAPSHOT) {
+                $expense = $this->createAdvisorCommissionExpense($property, $validated, $paidAt);
+            }
+
             $event = AirbnbFinancialEvent::query()->create([
                 'property_id' => $property->id,
                 'external_event_id' => $validated['external_event_id'],
@@ -255,12 +272,13 @@ class AirbnbIntegrationController extends Controller
                 'payload' => $validated['payload'] ?? null,
                 'charge_id' => $charge->id,
                 'charge_payment_id' => $payment->id,
+                'expense_id' => $expense?->id,
             ]);
 
             return [$event, true];
         });
 
-        $event->loadMissing(['charge', 'chargePayment']);
+        $event->loadMissing(['charge', 'chargePayment', 'expense']);
 
         return response()->json([
             'data' => [
@@ -277,8 +295,102 @@ class AirbnbIntegrationController extends Controller
                     'id' => $event->chargePayment?->id,
                     'status' => $event->chargePayment?->status,
                 ],
+                'expense' => $event->expense ? [
+                    'uuid' => $event->expense->uuid,
+                    'amount' => $event->expense->amount,
+                    'status' => $event->expense->status_label,
+                ] : null,
             ],
         ], $created ? 201 : 200);
+    }
+
+    /** @param array<string, mixed> $validated */
+    private function synchronizeReservationFinancialSnapshot(AirbnbFinancialEvent $event, array $validated): void
+    {
+        $event->loadMissing(['charge', 'chargePayment', 'expense']);
+        $paidAt = Carbon::parse($validated['paid_at'] ?? $validated['occurred_on'] ?? now());
+        $amount = (float) $validated['amount'];
+        $currency = strtolower((string) ($validated['currency'] ?? 'MXN'));
+
+        abort_unless($event->charge && $event->chargePayment, 409, 'El evento financiero no tiene registros de cobranza para sincronizar.');
+
+        $event->charge->update([
+            'customer_name' => $validated['customer_name'],
+            'due_date' => $paidAt->toDateString(),
+            'amount' => $amount,
+            'paid_amount' => $amount,
+            'period_month' => (int) $paidAt->month,
+            'period_year' => (int) $paidAt->year,
+            'concept' => $validated['concept'],
+            'paid_at' => $event->charge->paid_at ?: $paidAt,
+        ]);
+        $event->chargePayment->update([
+            'amount' => $amount,
+            'currency' => $currency,
+            'payment_method' => $validated['payment_method'],
+            'paid_at' => $event->chargePayment->paid_at ?: $paidAt,
+            'payment_date' => $event->chargePayment->payment_date ?: $paidAt->toDateString(),
+            'payload' => $validated['payload'] ?? null,
+        ]);
+
+        $commissionAmount = (float) $validated['advisor_commission_amount'];
+        $expense = $event->expense;
+        if ($commissionAmount > 0) {
+            if ($expense && $expense->paid_at && (float) $expense->amount !== $commissionAmount) {
+                abort(422, 'La comisión del asesor ya está pagada y no puede actualizarse desde Airbnb SU.');
+            }
+
+            if ($expense) {
+                $expense->update($this->advisorCommissionExpenseAttributes($validated, $paidAt, $commissionAmount));
+            } else {
+                $expense = $this->createAdvisorCommissionExpense($event->property, $validated, $paidAt);
+            }
+        } elseif ($expense && ! $expense->paid_at) {
+            $expense->delete();
+            $expense = null;
+        } elseif ($expense) {
+            abort(422, 'La comisión del asesor ya está pagada y no puede eliminarse desde Airbnb SU.');
+        }
+
+        $event->update([
+            'concept' => $validated['concept'],
+            'customer_name' => $validated['customer_name'],
+            'payment_method' => $validated['payment_method'],
+            'external_reservation_id' => $validated['external_reservation_id'] ?? null,
+            'amount' => $amount,
+            'currency' => strtoupper($currency),
+            'occurred_on' => $paidAt->toDateString(),
+            'payload' => $validated['payload'] ?? null,
+            'expense_id' => $expense?->id,
+        ]);
+    }
+
+    /** @param array<string, mixed> $validated */
+    private function createAdvisorCommissionExpense(Property $property, array $validated, Carbon $occurredAt): ?Expense
+    {
+        $amount = (float) ($validated['advisor_commission_amount'] ?? 0);
+        if ($amount <= 0) {
+            return null;
+        }
+
+        return Expense::query()->create($this->advisorCommissionExpenseAttributes($validated, $occurredAt, $amount) + [
+            'property_id' => $property->id,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    private function advisorCommissionExpenseAttributes(array $validated, Carbon $occurredAt, float $amount): array
+    {
+        return [
+            'concept' => 'Comisión de asesor · '.$validated['concept'],
+            'amount' => $amount,
+            'excluded_from_totals' => false,
+            'due_date' => $occurredAt->toDateString(),
+            'description' => 'Gasto generado automáticamente desde Airbnb SU para la reservación '.($validated['external_reservation_id'] ?? 'sin referencia').'.',
+        ];
     }
 
     private function propertyPayload(Property $property): array

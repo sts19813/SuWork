@@ -226,6 +226,59 @@ class SuhomesAirbnbIntegrationApiTest extends TestCase
         $this->assertDatabaseCount('charge_payments', 0);
     }
 
+    public function test_reservation_financial_snapshot_creates_and_updates_one_income_and_advisor_expense(): void
+    {
+        $property = $this->createProperty('Casa Reservas');
+        $property->update([
+            'airbnb_enabled_at' => now(),
+            'airbnb_managed_at' => now(),
+            'airbnb_external_property_id' => 'airbnb-property-reservation',
+        ]);
+        $token = $this->airbnbToken();
+        $payload = [
+            'property_uuid' => $property->uuid,
+            'external_event_id' => 'airbnbsu:reservation-finance:101',
+            'event_type' => 'reservation_financial_snapshot',
+            'external_reservation_id' => 'RSV-101',
+            'concept' => 'RSV-101 · Ana Huésped · 25/11/26–27/11/26',
+            'customer_name' => 'Ana Huésped',
+            'amount' => '11000.00',
+            'currency' => 'MXN',
+            'payment_method' => ChargePayment::METHOD_OTHER,
+            'paid_at' => '2026-11-25T12:00:00-06:00',
+            'advisor_commission_amount' => '1650.00',
+            'payload' => ['reservation_id' => 101],
+        ];
+
+        $this->withToken($token)
+            ->postJson('/api/internal/airbnb/financial-events', $payload)
+            ->assertCreated()
+            ->assertJsonPath('data.created', true)
+            ->assertJsonPath('data.expense.amount', '1650.00');
+
+        $event = AirbnbFinancialEvent::query()->sole();
+        $this->assertSame('11000.00', (string) $event->charge->amount);
+        $this->assertSame('1650.00', (string) $event->expense->amount);
+        $this->assertNull($event->expense->paid_at);
+        $this->assertFalse($event->expense->excluded_from_totals);
+
+        $this->withToken($token)
+            ->postJson('/api/internal/airbnb/financial-events', array_merge($payload, [
+                'amount' => '12000.00',
+                'advisor_commission_amount' => '1800.00',
+            ]))
+            ->assertOk()
+            ->assertJsonPath('data.created', false)
+            ->assertJsonPath('data.expense.amount', '1800.00');
+
+        $this->assertDatabaseCount('airbnb_financial_events', 1);
+        $this->assertDatabaseCount('charges', 1);
+        $this->assertDatabaseCount('charge_payments', 1);
+        $this->assertDatabaseCount('expenses', 1);
+        $this->assertSame('12000.00', (string) $event->fresh()->charge->amount);
+        $this->assertSame('1800.00', (string) $event->fresh()->expense->amount);
+    }
+
     private function airbnbToken(): string
     {
         $client = IntegrationClient::query()->create([
