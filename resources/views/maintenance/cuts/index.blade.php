@@ -89,7 +89,7 @@
                 </div>
                 @if ($tickets->isNotEmpty())
                     <button type="button" class="cut-select-all-button" id="selectAllVisible" data-cut-select-all="maintenanceCutForm">
-                        <i class="bi bi-check2-square"></i> Seleccionar todos
+                        <i class="bi bi-check2-square"></i> Seleccionar visibles
                     </button>
                 @endif
             </div>
@@ -139,7 +139,11 @@
                                     aria-label="Buscar tickets en tiempo real" autocomplete="off">
                             </div>
                         </label>
-                        <span class="cut-filter-count" id="cutFilterCount" data-cut-filter-count>{{ $tickets->count() }} tickets</span>
+                        <div class="cut-selection">
+                            <span class="cut-filter-count" id="cutFilterCount" data-cut-filter-count>{{ $tickets->count() }} tickets</span>
+                            <span data-cut-selection-label role="status">0 seleccionados</span>
+                            <button type="button" class="cut-clear-all" data-cut-clear-all disabled>Desmarcar todos</button>
+                        </div>
                     </div>
                     <div class="table-responsive cut-table-wrap">
                         <table class="table cut-table align-middle mb-0">
@@ -256,7 +260,7 @@
                 </div>
                 @if ($zeroCostTickets->isNotEmpty())
                     <button type="button" class="cut-select-all-button" data-cut-select-all="zeroCostCutForm">
-                        <i class="bi bi-check2-square"></i> Seleccionar todos
+                        <i class="bi bi-check2-square"></i> Seleccionar visibles
                     </button>
                 @endif
             </div>
@@ -306,7 +310,11 @@
                                     aria-label="Buscar tickets sin costo en tiempo real" autocomplete="off">
                             </div>
                         </label>
-                        <span class="cut-filter-count" data-cut-filter-count>{{ $zeroCostTickets->count() }} tickets</span>
+                        <div class="cut-selection">
+                            <span class="cut-filter-count" data-cut-filter-count>{{ $zeroCostTickets->count() }} tickets</span>
+                            <span data-cut-selection-label role="status">0 seleccionados</span>
+                            <button type="button" class="cut-clear-all" data-cut-clear-all disabled>Desmarcar todos</button>
+                        </div>
                     </div>
                     <div class="table-responsive cut-table-wrap">
                     <table class="table cut-table align-middle mb-0">
@@ -641,13 +649,19 @@
     @media(max-width:1100px){.cut-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cut-history-item summary{grid-template-columns:1.3fr repeat(2,1fr) 1.1fr auto}.cut-history-item summary>span:nth-of-type(3),.cut-history-item summary>span:nth-of-type(4){display:none}}
     @media(max-width:767px){.maintenance-cuts{padding-top:1rem!important;padding-bottom:6rem!important}.cut-heading{align-items:flex-start;flex-direction:column}.cut-heading .maintenance-plain-btn{width:100%;justify-content:center}.cut-metrics{grid-template-columns:1fr 1fr;gap:.6rem}.cut-metric{padding:.75rem;border-radius:14px}.cut-metric-icon{display:none}.cut-metric strong{font-size:.92rem}.cut-panel{border-radius:16px}.cut-panel-heading{align-items:flex-start;padding:1rem;flex-direction:column}.cut-select-all-button{width:100%}.cut-table-wrap{max-height:58vh}.cut-table th,.cut-table td{padding:.75rem .6rem}.cut-payment-bar{bottom:82px;margin:.65rem;display:grid;grid-template-columns:auto 1fr;padding:.75rem}.cut-payment-count{min-width:80px}.cut-payment-amounts{justify-content:flex-end;gap:.7rem}.cut-payment-amounts>span:not(.is-total){display:none}.cut-pay-button{grid-column:1/-1;width:100%;justify-content:center}.cut-history-item summary{grid-template-columns:1fr 1fr auto;gap:.55rem;padding:.9rem 1rem}.cut-history-item summary>span:nth-of-type(3),.cut-history-item summary>span:nth-of-type(4),.cut-history-item summary>span:nth-of-type(5){display:none}.cut-history-total{text-align:right}.cut-history-detail{padding:.2rem}.cut-subtitle{font-size:.9rem}}
     .cut-tabs{display:flex;align-items:center;gap:.45rem;padding:.35rem;background:#eef1f6;border-radius:15px;width:max-content;max-width:100%}.cut-tab{display:flex;align-items:center;gap:.5rem;border:0;background:transparent;color:#6e7892;border-radius:11px;padding:.7rem 1rem;font-weight:700;transition:.18s ease}.cut-tab span{display:grid;place-items:center;min-width:23px;height:23px;padding:0 .35rem;border-radius:999px;background:#dfe4ed;color:#68738d;font-size:.72rem}.cut-tab:hover{color:#17213b}.cut-tab.active{background:#fff;color:#ef285c;box-shadow:0 4px 14px rgba(25,40,75,.09)}.cut-tab.active span{background:#fff0f4;color:#ef285c}.cut-workspace{display:grid;grid-template-columns:minmax(0,1fr) 320px;align-items:start;background:#f7f8fb}.cut-table-column{min-width:0;background:#fff;border-right:1px solid #edf0f5}.cut-table{min-width:980px}.cut-table th:last-child,.cut-table td:last-child{padding-right:1.5rem}.cut-summary-card{position:sticky;top:1rem;margin:1.2rem;background:#17213b;color:#fff;border-radius:18px;padding:1.2rem;box-shadow:0 16px 35px rgba(16,29,63,.17)}.cut-summary-heading{display:flex;align-items:center;gap:.75rem;padding-bottom:1rem;border-bottom:1px solid rgba(255,255,255,.12)}.cut-summary-heading small{color:#9eaac3;display:block;font-size:.72rem}.cut-summary-heading h3{font-size:1rem;margin:.12rem 0 0;color:#fff;font-weight:800}.cut-summary-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:rgba(255,51,102,.16);color:#ff5b83}.cut-summary-count{display:flex;align-items:center;justify-content:space-between;margin:1rem 0;padding:.8rem .9rem;border-radius:12px;background:rgba(255,255,255,.07);color:#c4cce0;font-size:.82rem}.cut-summary-count strong{color:#fff;font-size:1.2rem;margin-right:.25rem}.cut-summary-count i{color:#ff5b83;font-size:1.05rem}.cut-summary-lines{display:grid;gap:.75rem}.cut-summary-lines>div{display:flex;align-items:center;justify-content:space-between;gap:1rem;color:#aeb9d1;font-size:.84rem}.cut-summary-lines strong{color:#fff;font-size:.94rem}.cut-summary-lines .cut-summary-total{margin-top:.15rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.14);color:#fff}.cut-summary-total span{font-weight:700}.cut-summary-total strong{color:#74e4ae;font-size:1.45rem}.cut-summary-note{display:flex;gap:.45rem;margin:1rem 0;color:#96a3bd;font-size:.73rem;line-height:1.4}.cut-summary-card .cut-pay-button{width:100%;justify-content:center;padding:.78rem 1rem}.tab-pane>.cut-panel{margin-top:0}
-    .cut-filters{--cut-filter-height:43px;display:grid;grid-template-columns:minmax(170px,230px) minmax(190px,250px) minmax(240px,1fr) auto;align-items:end;gap:.85rem;padding:1rem;background:#fbfcfe;border-bottom:1px solid #edf0f5}.cut-filter-field{display:grid;gap:.35rem;margin:0}.cut-filter-field span{color:#69758e;font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em}.cut-filter-field .form-select,.cut-filter-field .form-control{height:var(--cut-filter-height);min-height:var(--cut-filter-height);border-color:#dfe4ed;color:#24304d;font-weight:600}.cut-filter-field .select2-container{width:100%!important}.cut-filter-field .select2-selection--single{height:var(--cut-filter-height);min-height:var(--cut-filter-height);border-color:#dfe4ed}.cut-filter-field .select2-selection__rendered{font-weight:600;color:#24304d;line-height:calc(var(--cut-filter-height) - 2px);padding-left:1rem;padding-right:2.2rem}.cut-filter-field .select2-selection__arrow{height:calc(var(--cut-filter-height) - 2px);right:.65rem}.cut-search-box{position:relative}.cut-search-box i{position:absolute;left:.9rem;top:50%;transform:translateY(-50%);color:#8a95ad;pointer-events:none}.cut-search-box .form-control{padding-left:2.35rem}.cut-filter-count{align-self:center;display:inline-flex;justify-content:center;min-width:92px;border-radius:999px;background:#fff0f4;color:#ef285c;padding:.55rem .8rem;font-weight:800;font-size:.78rem;white-space:nowrap}.cut-filter-empty td{background:#fff!important;color:#8490aa}.cut-filter-empty span{display:grid;place-items:center;margin:0 auto .65rem;width:42px;height:42px;border-radius:14px;background:#eef3fb;color:#69758e;font-size:1.05rem}.cut-filter-empty strong{display:block;color:#24304d}.cut-filter-empty small{display:block;margin-top:.2rem;color:#8490aa}
+    .cut-filters{--cut-filter-height:43px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.4fr);align-items:end;gap:.85rem;padding:1rem;background:#fbfcfe;border-bottom:1px solid #edf0f5}.cut-filter-field{display:grid;gap:.35rem;margin:0}.cut-filter-field span{color:#69758e;font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em}.cut-filter-field .form-select,.cut-filter-field .form-control{height:var(--cut-filter-height);min-height:var(--cut-filter-height);border-color:#dfe4ed;color:#24304d;font-weight:600}.cut-filter-field .select2-container{width:100%!important}.cut-filter-field .select2-selection--single{height:var(--cut-filter-height);min-height:var(--cut-filter-height);border-color:#dfe4ed}.cut-filter-field .select2-selection__rendered{font-weight:600;color:#24304d;line-height:calc(var(--cut-filter-height) - 2px);padding-left:1rem;padding-right:2.2rem}.cut-filter-field .select2-selection__arrow{height:calc(var(--cut-filter-height) - 2px);right:.65rem}.cut-search-box{position:relative}.cut-search-box i{position:absolute;left:.9rem;top:50%;transform:translateY(-50%);color:#8a95ad;pointer-events:none}.cut-search-box .form-control{padding-left:2.35rem}.cut-filter-count{align-self:center;display:inline-flex;justify-content:center;min-width:92px;border-radius:999px;background:#fff0f4;color:#ef285c;padding:.55rem .8rem;font-weight:800;font-size:.78rem;white-space:nowrap}.cut-filter-empty td{background:#fff!important;color:#8490aa}.cut-filter-empty span{display:grid;place-items:center;margin:0 auto .65rem;width:42px;height:42px;border-radius:14px;background:#eef3fb;color:#69758e;font-size:1.05rem}.cut-filter-empty strong{display:block;color:#24304d}.cut-filter-empty small{display:block;margin-top:.2rem;color:#8490aa}
     @media(max-width:1200px){.cut-workspace{grid-template-columns:1fr}.cut-table-column{border-right:0;border-bottom:1px solid #edf0f5}.cut-summary-card{position:static;margin:1rem;display:grid;grid-template-columns:1fr 1.5fr;column-gap:1rem}.cut-summary-heading{grid-column:1/-1}.cut-summary-count{margin-bottom:0}.cut-summary-lines{grid-row:2/4;grid-column:2}.cut-summary-note{margin:.8rem 0 0}.cut-summary-card .cut-pay-button{align-self:end}}
     @media(max-width:767px){.cut-tabs{width:100%;display:grid;grid-template-columns:1fr}.cut-tab{justify-content:center;padding:.7rem .5rem;font-size:.82rem}.cut-tab i{display:none}.cut-tab span{min-width:20px;height:20px}.cut-workspace{display:block}.cut-table-wrap{max-height:none}.cut-summary-card{display:block;margin:.75rem;border-radius:15px;padding:1rem}.cut-summary-count{margin:1rem 0}.cut-summary-lines{display:grid}.cut-summary-note{margin:1rem 0}.cut-table th:last-child,.cut-table td:last-child{padding-right:1rem}}
     .cut-workspace{gap:1.25rem;padding:1.25rem}.cut-table-column{border:1px solid #e7ebf2;border-radius:16px;overflow:hidden}.cut-table th:last-child,.cut-table td:last-child{padding-right:2rem}.cut-summary-card{margin:0;background:#fff;color:#17213b;border:1px solid #e2e7f0;box-shadow:0 12px 28px rgba(25,40,75,.09)}.cut-summary-heading{border-bottom-color:#e8ecf3}.cut-summary-heading small{color:#8792aa}.cut-summary-heading h3{color:#17213b}.cut-summary-icon{background:#fff0f4;color:#ef285c}.cut-summary-count{background:#f6f7fa;color:#69758e;border:1px solid #ebedf3}.cut-summary-count strong{color:#17213b}.cut-summary-lines>div{color:#69758e}.cut-summary-lines strong{color:#17213b}.cut-summary-lines .cut-summary-total{border-top-color:#e5e9f0;color:#17213b}.cut-summary-note{color:#7d889f}.cut-summary-note i{color:#ef285c}
     @media(max-width:1200px){.cut-summary-card{margin:0}}
     @media(max-width:767px){.cut-workspace{padding:.75rem;display:grid;gap:.75rem}.cut-summary-card{margin:0}.cut-table th:last-child,.cut-table td:last-child{padding-right:1.35rem}}
-    @media(max-width:767px){.cut-filters{grid-template-columns:1fr;padding:.85rem}.cut-filter-count{width:100%}}
+    .cut-filters .cut-filter-field{grid-template-columns:minmax(0,1fr)}
+    .cut-filters .select2-selection__rendered{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .cut-selection{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .85rem;color:#303b57;font-weight:700;font-size:.86rem}
+    .cut-clear-all{border:0;background:transparent;color:#c31d4c;font-weight:700;padding:.5rem 0;margin-left:auto}
+    .cut-clear-all:enabled:hover{text-decoration:underline}
+    .cut-clear-all:disabled,.cut-select-all-button:disabled{color:#77819a;cursor:not-allowed}
+    @media(max-width:767px){.cut-filters{grid-template-columns:minmax(0,1fr);padding:.85rem}}
     .cut-history-filters{display:grid;grid-template-columns:minmax(170px,1fr) minmax(190px,1fr) minmax(220px,1.2fr) minmax(145px,.7fr) minmax(145px,.7fr) auto;align-items:end;gap:.85rem;padding:1rem;background:#fbfcfe;border-bottom:1px solid #edf0f5}.cut-history-filter-actions{display:flex;align-items:center;gap:.5rem;height:43px}.cut-history-filter-actions .maintenance-soft-btn,.cut-history-filter-actions .maintenance-plain-btn{height:43px;white-space:nowrap}.cut-history-item summary{grid-template-columns:1.15fr repeat(5,1fr) 1.1fr auto}
     @media(max-width:1300px){.cut-history-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.cut-history-filter-actions{height:auto}.cut-history-item summary{grid-template-columns:1.3fr repeat(3,1fr) 1.1fr auto}.cut-history-item summary>span:nth-of-type(3),.cut-history-item summary>span:nth-of-type(5){display:none}}
     @media(max-width:767px){.cut-panel-heading .maintenance-primary-btn{width:100%;justify-content:center}.cut-history-filters{grid-template-columns:1fr;padding:.85rem}.cut-history-filter-actions{height:43px}.cut-history-filter-actions>*{flex:1;justify-content:center}.cut-history-item summary>span:nth-of-type(3),.cut-history-item summary>span:nth-of-type(4),.cut-history-item summary>span:nth-of-type(5),.cut-history-item summary>span:nth-of-type(6){display:none}}
@@ -678,6 +692,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const boxes = Array.from(form.querySelectorAll('.cut-ticket-checkbox'));
         const rows = boxes.map(box => ({ box, row: box.closest('.cut-ticket-row') })).filter(item => item.row);
         const selectAll = document.querySelector(`[data-cut-select-all="${form.id}"]`);
+        const clearAll = form.querySelector('[data-cut-clear-all]');
+        const selectionLabel = form.querySelector('[data-cut-selection-label]');
         const payButton = form.querySelector('[data-cut-submit]');
         const propertyFilter = form.querySelector('[data-cut-property-filter]');
         const technicianFilter = form.querySelector('[data-cut-technician-filter]');
@@ -690,22 +706,26 @@ document.addEventListener('DOMContentLoaded', function () {
         const selectedMaterials = form.querySelector('[data-cut-selected-materials]');
         const selectedGrand = form.querySelector('[data-cut-selected-grand]');
 
-        function isVisible(row) {
-            return !row.classList.contains('d-none');
+        function selectedBoxes() {
+            return boxes.filter(box => box.checked);
         }
 
-        function visibleBoxes() {
-            return rows.filter(({ row }) => isVisible(row)).map(({ box }) => box);
+        function compatibleVisibleBoxes() {
+            const visible = rows.filter(({ row, box }) => !row.classList.contains('d-none') && !box.disabled)
+                .map(({ box }) => box);
+            const technicianKey = visible[0]?.dataset.technicianKey;
+            return visible.filter(box => box.dataset.technicianKey === technicianKey);
         }
 
         function updateSummary() {
-            const visible = visibleBoxes();
-            const selected = visible.filter(box => box.checked);
+            const selected = selectedBoxes();
             const technicianKey = selected[0]?.dataset.technicianKey || null;
             const technicianName = selected[0]?.dataset.technicianName || 'Sin seleccionar';
             const sum = key => selected.reduce((total, box) => total + Number(box.dataset[key] || 0), 0);
 
             if (selectedCount) selectedCount.textContent = selected.length;
+            selectionLabel.textContent = `${selected.length} ${selected.length === 1 ? 'seleccionado' : 'seleccionados'}`;
+            clearAll.disabled = selected.length === 0;
             if (selectedTechnician) selectedTechnician.textContent = technicianName;
             if (selectedLabor) selectedLabor.textContent = currency.format(sum('labor'));
             if (selectedMaterials) selectedMaterials.textContent = currency.format(sum('materials'));
@@ -713,22 +733,19 @@ document.addEventListener('DOMContentLoaded', function () {
             if (payButton) payButton.disabled = selected.length === 0;
 
             rows.forEach(({ box, row }) => {
-                const hidden = !isVisible(row);
-                const incompatible = Boolean(!hidden && technicianKey && box.dataset.technicianKey !== technicianKey);
-                box.disabled = hidden || incompatible;
+                const incompatible = Boolean(technicianKey && box.dataset.technicianKey !== technicianKey);
+                box.disabled = incompatible;
                 row.classList.toggle('is-selected', box.checked);
                 row.classList.toggle('is-incompatible', incompatible);
                 row.setAttribute('title', incompatible ? 'Solo puedes incluir tickets del mismo técnico en este corte.' : '');
             });
 
             if (selectAll) {
-                const compatible = technicianKey
-                    ? visible.filter(box => box.dataset.technicianKey === technicianKey)
-                    : visible;
-                selectAll.innerHTML = selected.length > 0 && selected.length === compatible.length
-                    ? '<i class="bi bi-square"></i> Quitar selección'
-                    : '<i class="bi bi-check2-square"></i> Seleccionar todos';
-                selectAll.disabled = visible.length === 0;
+                const compatible = compatibleVisibleBoxes();
+                selectAll.disabled = compatible.length === 0;
+                selectAll.innerHTML = compatible.length && compatible.every(box => box.checked)
+                    ? '<i class="bi bi-square"></i> Desmarcar visibles'
+                    : '<i class="bi bi-check2-square"></i> Seleccionar visibles';
             }
         }
 
@@ -738,7 +755,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const query = normalize(searchInput?.value || '');
             let visibleCount = 0;
 
-            rows.forEach(({ box, row }) => {
+            rows.forEach(({ row }) => {
                 const matchesProperty = propertyId === 'all' || row.dataset.propertyId === propertyId;
                 const matchesTechnician = technicianKey === 'all' || row.dataset.technicianKey === technicianKey;
                 const searchable = normalize(row.dataset.search || row.textContent);
@@ -746,16 +763,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 const visible = matchesProperty && matchesTechnician && matchesSearch;
 
                 row.classList.toggle('d-none', !visible);
-                if (!visible) {
-                    box.checked = false;
-                } else {
-                    visibleCount += 1;
-                }
+                if (visible) visibleCount += 1;
             });
 
             emptyRow?.classList.toggle('d-none', visibleCount > 0);
             if (filterCount) {
-                filterCount.textContent = `${visibleCount} ${visibleCount === 1 ? 'ticket' : 'tickets'}`;
+                filterCount.textContent = `${visibleCount} ${visibleCount === 1 ? 'ticket visible' : 'tickets visibles'}`;
             }
             updateSummary();
         }
@@ -770,12 +783,14 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         selectAll?.addEventListener('click', () => {
-            const visible = visibleBoxes();
-            const selected = visible.filter(box => box.checked);
-            const technicianKey = selected[0]?.dataset.technicianKey || visible[0]?.dataset.technicianKey;
-            const compatible = visible.filter(box => box.dataset.technicianKey === technicianKey);
+            const compatible = compatibleVisibleBoxes();
             const shouldSelect = compatible.some(box => !box.checked);
             compatible.forEach(box => box.checked = shouldSelect);
+            updateSummary();
+        });
+
+        clearAll.addEventListener('click', () => {
+            selectedBoxes().forEach(box => box.checked = false);
             updateSummary();
         });
 
@@ -788,7 +803,7 @@ document.addEventListener('DOMContentLoaded', function () {
         searchInput?.addEventListener('input', applyFilters);
 
         form.addEventListener('submit', event => {
-            const count = visibleBoxes().filter(box => box.checked).length;
+            const count = selectedBoxes().length;
             const confirmTemplate = form.dataset.cutConfirm || '¿Confirmas el cierre de :count ticket(s)?';
             const confirmMessage = confirmTemplate.replace(':count', count);
             if (!count || !window.confirm(confirmMessage)) {
